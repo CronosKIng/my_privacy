@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - Admin</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: #1a1a1a;
+            color: white;
+        }
+        .container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+        }
+        .header { 
+            background: linear-gradient(135deg, #28a745, #20c997); 
+            color: white; 
+            padding: 30px; 
+            border-radius: 10px; 
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .nav { 
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav a { 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 20px;
+            background: #495057;
+            border-radius: 5px;
+        }
+        .nav a:hover {
+            background: #6c757d;
+        }
+        .user-card { 
+            background: #2d2d2d; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px; 
+            border-left: 4px solid #28a745;
+        }
+        .user-stats {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="{{ url_for('admin_dashboard') }}">📊 Dashboard</a>
+            <a href="{{ url_for('admin_evidence') }}">🔍 Evidence</a>
+            <a href="{{ url_for('admin_users') }}">👥 Users</a>
+            <a href="{{ url_for('admin_logout') }}">🚪 Logout</a>
+        </div>
+
+        <div class="header">
+            <h1>👥 Users Management</h1>
+            <p>Manage all registered users in the system</p>
+        </div>
+
+        <div class="user-stats">
+            <div class="stat-number">{{ users|length }}</div>
+            <div>Total Registered Users</div>
+        </div>
+
+        {% if users %}
+            {% for user in users %}
+            <div class="user-card">
+                <h3>👤 {{ user.username }}</h3>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>User ID:</strong> {{ user.id }}</p>
+                <p><strong>Registered:</strong> {{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                <p><strong>Status:</strong> 
+                    <span style="color: #28a745;">✅ Active User</span>
+                </p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 60px; color: #888; background: #2d2d2d; border-radius: 10px;">
+                <h3>👥 No Users Found</h3>
+                <p>No users have registered in the system yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

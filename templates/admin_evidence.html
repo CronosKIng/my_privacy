@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Evidence - Admin</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: #1a1a1a;
+            color: white;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .header { 
+            background: linear-gradient(135deg, #dc3545, #c82333); 
+            color: white; 
+            padding: 30px; 
+            border-radius: 10px; 
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .nav { 
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav a { 
+            color: white; 
+            text-decoration: none; 
+            padding: 12px 20px;
+            background: #495057;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        .nav a:hover {
+            background: #6c757d;
+        }
+        .evidence-card { 
+            background: #2d2d2d; 
+            padding: 20px; 
+            margin: 15px 0; 
+            border-radius: 8px; 
+            border-left: 4px solid #dc3545;
+        }
+        .evidence-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+        }
+        .evidence-id { 
+            font-weight: bold; 
+            color: #dc3545; 
+            font-size: 16px;
+        }
+        .evidence-time { 
+            color: #888; 
+            font-size: 14px;
+        }
+        .evidence-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 15px;
+        }
+        .evidence-item { 
+            margin-bottom: 10px;
+        }
+        .evidence-label { 
+            font-weight: bold; 
+            color: #ccc;
+            display: inline-block;
+            width: 150px;
+        }
+        .evidence-value { 
+            color: white;
+        }
+        .map-link, .photo-link { 
+            display: inline-block; 
+            padding: 8px 15px; 
+            background: #007bff; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            margin: 5px;
+            font-size: 14px;
+        }
+        .photo-link { 
+            background: #28a745;
+        }
+        .permission-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .permission-granted {
+            background: #155724;
+            color: #90ee90;
+        }
+        .permission-denied {
+            background: #721c24;
+            color: #f8d7da;
+        }
+        .no-evidence { 
+            text-align: center; 
+            padding: 60px; 
+            color: #888;
+            background: #2d2d2d;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="{{ url_for('admin_dashboard') }}">📊 Dashboard</a>
+            <a href="{{ url_for('admin_evidence') }}">🔍 Evidence</a>
+            <a href="{{ url_for('admin_users') }}">👥 Users</a>
+            <a href="{{ url_for('admin_logout') }}">🚪 Logout</a>
+        </div>
+
+        <div class="header">
+            <h1>🔒 Security Evidence</h1>
+            <p>Complete monitoring of all system access attempts</p>
+        </div>
+
+        {% if evidence_records %}
+            <div style="background: #2d2d2d; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <h3>📊 Evidence Summary</h3>
+                <p>Total Records: {{ evidence_records|length }}</p>
+            </div>
+
+            {% for evidence in evidence_records %}
+            <div class="evidence-card">
+                <div class="evidence-header">
+                    <div>
+                        <span class="evidence-id">🚨 Evidence ID: {{ evidence.evidence_id[:8] }}...</span>
+                        {% if evidence.permissions_granted %}
+                            <span class="permission-badge permission-granted">FULL ACCESS</span>
+                        {% else %}
+                            <span class="permission-badge permission-denied">LIMITED ACCESS</span>
+                        {% endif %}
+                    </div>
+                    <div class="evidence-time">{{ evidence.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+                
+                <div class="evidence-grid">
+                    <div class="evidence-item">
+                        <span class="evidence-label">IP Address:</span>
+                        <span class="evidence-value">{{ evidence.ip_address }}</span>
+                    </div>
+                    <div class="evidence-item">
+                        <span class="evidence-label">User:</span>
+                        <span class="evidence-value">
+                            {% if evidence.user_id %}
+                                User {{ evidence.user_id }} (Registered)
+                            {% else %}
+                                Anonymous Visitor
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="evidence-item">
+                        <span class="evidence-label">Location Accuracy:</span>
+                        <span class="evidence-value">{{ evidence.accuracy or 'Not available' }}</span>
+                    </div>
+                    <div class="evidence-item">
+                        <span class="evidence-label">Country/City:</span>
+                        <span class="evidence-value">{{ evidence.country }} / {{ evidence.city }}</span>
+                    </div>
+                </div>
+
+                <div class="evidence-item">
+                    <span class="evidence-label">Exact Address:</span>
+                    <span class="evidence-value">{{ evidence.exact_address or 'Address not available' }}</span>
+                </div>
+
+                <div class="evidence-item">
+                    <span class="evidence-label">Coordinates:</span>
+                    <span class="evidence-value">
+                        {% if evidence.latitude and evidence.longitude %}
+                            {{ "%.6f"|format(evidence.latitude) }}, {{ "%.6f"|format(evidence.longitude) }}
+                        {% else %}
+                            Not available
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="evidence-item">
+                    <span class="evidence-label">Actions:</span>
+                    <div style="margin-top: 10px;">
+                        {% if evidence.google_maps_link %}
+                            <a href="{{ evidence.google_maps_link }}" target="_blank" class="map-link">
+                                📍 View on Google Maps
+                            </a>
+                        {% endif %}
+                        
+                        {% if evidence.photo_filename %}
+                            <a href="{{ url_for('serve_photo', filename=evidence.photo_filename) }}" target="_blank" class="photo-link">
+                                📸 View Photo Evidence
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-evidence">
+                <h3>📭 No Security Evidence Found</h3>
+                <p>No access attempts have been recorded yet.</p>
+                <p>Evidence will appear here when users access the main system.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        console.log('Evidence Records:', {{ evidence_records|length }});
+    </script>
+</body>
+</html>
